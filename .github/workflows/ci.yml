@@ -1,0 +1,44 @@
+name: Java Deadlock Demo CI
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Build with Maven
+        run: mvn clean compile --no-transfer-progress
+
+      - name: Run the main class
+        run: mvn exec:java -Dexec.mainClass=com.example.CounterWithDeadlock --no-transfer-progress
+        timeout-minutes: 1
+
+      - name: Verify output
+        run: |
+          OUTPUT=$(mvn exec:java -Dexec.mainClass=com.example.CounterWithDeadlock --no-transfer-progress)
+          echo "$OUTPUT"
+          if [[ "$OUTPUT" == *"Deadlock detected"* ]]; then
+            echo "Success: Deadlock detected as expected"
+          else
+            echo "Error: Deadlock not detected"
+            exit 1
+          fi
+          if [[ $? -eq 0 ]]; then
+            echo "Success: Program executed without errors"
+          else
+            echo "Error: Program failed to execute"
+            exit 1
+          fi
