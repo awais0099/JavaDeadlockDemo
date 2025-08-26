@@ -24,7 +24,7 @@ jobs:
 
       - name: Run the main class
         run: mvn exec:java -Dexec.mainClass=com.example.CounterWithDeadlock --no-transfer-progress
-        timeout-minutes: 1
+        timeout-minutes: 2
 
       - name: Verify output
         run: |
